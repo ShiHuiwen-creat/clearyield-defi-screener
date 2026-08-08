@@ -72,11 +72,35 @@ test('a risk level of four skips even with positive profit', () => {
   assert.deepEqual(result.reasons, ['风险超过筛选上限']);
 });
 
+test('a score below 60 skips when no risk level reaches four', () => {
+  const result = calculateOpportunity({
+    ...safe,
+    protocolRisk: 3,
+    assetRisk: 3,
+    liquidityRisk: 3,
+  });
+
+  assert.equal(result.riskScore, 50);
+  assert.equal(result.action, 'skip');
+});
+
 test('positive but low ROI observes', () => {
   const result = calculateOpportunity({ ...safe, apr: 0.9 });
 
   assert.equal(result.action, 'observe');
   assert.deepEqual(result.reasons, ['回报或风险尚未达到小额测试门槛']);
+});
+
+test('a score below 80 observes when profit gates pass', () => {
+  const result = calculateOpportunity({
+    ...safe,
+    protocolRisk: 2,
+    assetRisk: 2,
+    liquidityRisk: 2,
+  });
+
+  assert.equal(result.riskScore, 75);
+  assert.equal(result.action, 'observe');
 });
 
 test('rejects each value outside its documented bounds', () => {
