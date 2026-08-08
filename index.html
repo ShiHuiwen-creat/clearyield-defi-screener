@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="一个完全本地、无需连接钱包的 DeFi 收益与风险筛选 Demo。"
+    >
+    <title>ClearYield · DeFi 收益筛选器</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="#top" aria-label="ClearYield 首页">
+          <span class="brand-mark" aria-hidden="true">CY</span>
+          <span>ClearYield</span>
+        </a>
+        <span class="local-badge"><span aria-hidden="true"></span> 本地计算 · 不接钱包</span>
+      </nav>
+
+      <header class="hero" id="top">
+        <p class="eyebrow">WALLET-FREE · LOCAL DEMO</p>
+        <h1>先算清，<br><em>再上链。</em></h1>
+        <p class="hero-copy">
+          APR 不是利润。把 Gas、滑点和风险缓冲全部扣除，
+          再判断一个机会值得跳过、观察，还是只做小额测试。
+        </p>
+      </header>
+
+      <main>
+        <div class="workspace">
+          <section class="panel input-panel" aria-labelledby="input-title">
+            <div class="section-heading">
+              <div>
+                <p class="step-label">01 · 输入</p>
+                <h2 id="input-title">机会参数</h2>
+              </div>
+              <p>金额按美元等值填写</p>
+            </div>
+
+            <div class="presets" aria-label="教学预设">
+              <button type="button" data-preset="conservative">低成本示例</button>
+              <button type="button" data-preset="costly">高 Gas 示例</button>
+              <button type="button" data-preset="risky">高风险示例</button>
+            </div>
+            <p class="sample-note">以上均为教学数据，不是实时市场机会。</p>
+
+            <form id="calculator-form" novalidate>
+              <div class="field-grid">
+                <label>
+                  <span>本金 <b>USD</b></span>
+                  <input name="principal" type="number" min="1" max="1000000" step="0.01" inputmode="decimal" required>
+                  <small data-error="principal"></small>
+                </label>
+                <label>
+                  <span>年化收益率 <b>APR %</b></span>
+                  <input name="apr" type="number" min="0" max="1000" step="0.01" inputmode="decimal" required>
+                  <small data-error="apr"></small>
+                </label>
+                <label>
+                  <span>计划持有 <b>天</b></span>
+                  <input name="days" type="number" min="1" max="3650" step="1" inputmode="numeric" required>
+                  <small data-error="days"></small>
+                </label>
+                <label>
+                  <span>进出 Gas <b>USD</b></span>
+                  <input name="gas" type="number" min="0" max="100000" step="0.01" inputmode="decimal" required>
+                  <small data-error="gas"></small>
+                </label>
+                <label>
+                  <span>预计滑点 <b>%</b></span>
+                  <input name="slippage" type="number" min="0" max="100" step="0.01" inputmode="decimal" required>
+                  <small data-error="slippage"></small>
+                </label>
+                <label>
+                  <span>风险准备金 <b>%</b></span>
+                  <input name="riskReserve" type="number" min="0" max="100" step="0.01" inputmode="decimal" required>
+                  <small data-error="riskReserve"></small>
+                </label>
+              </div>
+
+              <fieldset>
+                <legend>风险等级 <span>1 低 · 5 高</span></legend>
+                <div class="risk-grid">
+                  <label>
+                    <span>协议</span>
+                    <select name="protocolRisk">
+                      <option value="1">1 · 低</option>
+                      <option value="2">2 · 较低</option>
+                      <option value="3">3 · 中等</option>
+                      <option value="4">4 · 较高</option>
+                      <option value="5">5 · 高</option>
+                    </select>
+                    <small data-error="protocolRisk"></small>
+                  </label>
+                  <label>
+                    <span>资产</span>
+                    <select name="assetRisk">
+                      <option value="1">1 · 低</option>
+                      <option value="2">2 · 较低</option>
+                      <option value="3">3 · 中等</option>
+                      <option value="4">4 · 较高</option>
+                      <option value="5">5 · 高</option>
+                    </select>
+                    <small data-error="assetRisk"></small>
+                  </label>
+                  <label>
+                    <span>流动性</span>
+                    <select name="liquidityRisk">
+                      <option value="1">1 · 低</option>
+                      <option value="2">2 · 较低</option>
+                      <option value="3">3 · 中等</option>
+                      <option value="4">4 · 较高</option>
+                      <option value="5">5 · 高</option>
+                    </select>
+                    <small data-error="liquidityRisk"></small>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div id="error-summary" role="alert"></div>
+              <button class="primary" type="submit">
+                <span>计算真实净收益</span><span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </section>
+
+          <section class="panel results" id="results" aria-live="polite">
+            <div class="result-head">
+              <div>
+                <p class="step-label">02 · 结论</p>
+                <h2 id="action">等待计算</h2>
+              </div>
+              <span id="action-badge">—</span>
+            </div>
+            <p class="reason" id="reason">选择示例或填写参数。</p>
+
+            <div class="headline-metric">
+              <span>预计净收益</span>
+              <strong id="netProfit">—</strong>
+              <small id="netRoi">—</small>
+            </div>
+
+            <div class="metrics">
+              <article>
+                <span>毛收益</span>
+                <strong id="grossYield">—</strong>
+              </article>
+              <article>
+                <span>总成本</span>
+                <strong id="totalCost">—</strong>
+              </article>
+              <article>
+                <span>盈亏平衡</span>
+                <strong id="breakEvenDays">—</strong>
+              </article>
+              <article>
+                <span>风险分</span>
+                <strong id="riskScore">—</strong>
+              </article>
+            </div>
+
+            <div class="cost-detail">
+              <p><span>Gas</span><strong id="gasCost">—</strong></p>
+              <p><span>滑点成本</span><strong id="slippageCost">—</strong></p>
+              <p><span>风险准备金</span><strong id="riskReserveCost">—</strong></p>
+            </div>
+
+            <aside class="disclaimer">
+              <strong>仅供学习与筛选</strong>
+              <p>通过筛选不等于适合买入；页面不连接钱包，也不保证收益。</p>
+            </aside>
+          </section>
+        </div>
+
+        <section class="rules" aria-labelledby="rules-title">
+          <div class="rules-intro">
+            <p class="step-label">03 · 纪律</p>
+            <h2 id="rules-title">四条获利筛选规则</h2>
+            <p>顺序很重要：先保住本金，再讨论收益。</p>
+          </div>
+          <ol>
+            <li><span>01</span><div><strong>净收益不为正</strong><p>直接跳过，不被高 APR 迷惑。</p></div></li>
+            <li><span>02</span><div><strong>任一风险 ≥ 4</strong><p>直接跳过，收益无法补偿尾部风险。</p></div></li>
+            <li><span>03</span><div><strong>回报或风险未过线</strong><p>继续观察，不急着投入资金。</p></div></li>
+            <li><span>04</span><div><strong>所有门槛通过</strong><p>也只做小额测试，并先完成人工尽调。</p></div></li>
+          </ol>
+        </section>
+      </main>
+
+      <footer>
+        <span>ClearYield Demo · 2026</span>
+        <span>不托管 · 不联网 · 不承诺收益</span>
+      </footer>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
