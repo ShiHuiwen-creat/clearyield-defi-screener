@@ -1,0 +1,6 @@
+# Foundry 编译产物
+contracts/out/
+contracts/cache/
+
+# Foundry 依赖库（通过 forge install 安装）
+contracts/lib/
